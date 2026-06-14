@@ -60,6 +60,33 @@ git checkout main && git merge origin/main
 
 ---
 
+## Shared Infrastructure — Co-Tenant Systems
+
+> ⚠️ This project does **not** own its EC2 exclusively. Other systems run as
+> containers on the **same** instance. Be careful with host-level changes
+> (disk, docker prune, docker-compose, ports, cron).
+
+### AI-Health-Bot (co-tenant on the same EC2)
+
+A separate personal project runs a Telegram health bot as another container on
+the shared EC2 host alongside this project's ChromaDB and xFlats cron job.
+
+- **Local path**: `/Users/dsz/Documents/04_medical/AI health/202506_AI-Health-Bot`
+- **Git repo**: `git@github.com-priv:xSzpo/AI-Health-Bot.git` (private; `gh --repo xSzpo/AI-Health-Bot`)
+- **Shared EC2**: `ec2-3-66-231-225.eu-central-1.compute.amazonaws.com` (`ubuntu@`, key `~/.ssh/id_rsa`)
+- **Same AWS account**: `011337673661`, region `eu-central-1`, profile `priv`
+- **Shared ECR registry**: `011337673661.dkr.ecr.eu-central-1.amazonaws.com` (separate repos: `health-bot`, `xflats-*`)
+- **Shared Gemini secret**: `gemini-011337673661` is used by **both** projects — do not rotate/delete it without checking the health-bot too.
+- **Shared `docker-compose.yml`** on the host at `/home/ubuntu/docker-compose.yml` defines services for both systems (ChromaDB, xflats, `health-bot`). EC2 uses **docker-compose v1** (`docker-compose`, not `docker compose`).
+- **Disk is small (~6.8 GB) and runs near-full.** Both systems' images share it. Prune dangling images before pulling; avoid leaving stale tags.
+
+When doing host-level ops (compose changes, image prune, cron edits, EBS
+resize), remember changes can affect the health-bot. Coordinate or check its
+repo first.
+
+---
+
+
 ## Persona Selection — Decide Once
 
 Infer persona from first message. Set once. Never switch mid-conversation.
