@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # ChromaDB on-demand backup to S3.
-# Usage: ./scripts/backup_chromadb.sh [ssh_key_path]
+# Usage: EC2_HOST=ubuntu@<host> S3_BUCKET=<bucket> ./scripts/backup_chromadb.sh [ssh_key_path]
 #
 # Requires: ssh, aws cli (on EC2)
 # Default key: ~/.ssh/chroma_key.pem
+#
+# EC2_HOST and S3_BUCKET are read from the environment so no infrastructure
+# identifiers are committed. Example: EC2_HOST=ubuntu@ec2-<ip>.<region>.compute.amazonaws.com
 
 set -euo pipefail
 
 SSH_KEY="${1:-$HOME/.ssh/chroma_key.pem}"
-EC2_HOST="ubuntu@ec2-3-66-231-225.eu-central-1.compute.amazonaws.com"
-S3_BUCKET="data-011337673661"
+EC2_HOST="${EC2_HOST:?set EC2_HOST, e.g. ubuntu@ec2-<ip>.<region>.compute.amazonaws.com}"
+S3_BUCKET="${S3_BUCKET:?set S3_BUCKET, e.g. data-<account-id>}"
 TIMESTAMP=$(date +%Y-%m-%d_%H%M%S)
 BACKUP_NAME="chromadb-backup-${TIMESTAMP}.tar.gz"
 REMOTE_TMP="/tmp/${BACKUP_NAME}"
